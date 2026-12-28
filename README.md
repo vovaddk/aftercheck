@@ -197,6 +197,7 @@ uv run python -m demo.benchmark table faults.json quiet.json
 - One browser: Chromium.
 - `update` refuses WordPress multisite and leaves out plugins that are links to another folder.
 - Rolling back WordPress itself downloads the old version from wordpress.org again. Files that only the new version had stay behind.
+- PHP keeps compiled code and looks for changed files every few seconds. aftercheck waits 3 seconds after it replaced files. If `opcache.revalidate_freq` of the site is higher, set `code_cache_seconds` under `[wp]`. With `opcache.validate_timestamps=0` PHP does not look at all, so aftercheck would test the old code and call it fine: use `snap`, update, restart PHP, then `check`. The same goes for a rollback: restart PHP after it.
 - Snapshots and database copies stay in `.aftercheck` (or `backup_dir`) until you delete them. Copies of a database hold personal data.
 - The SSH part is tested against a shell that treats arguments the way an SSH server does, not against a real server.
 

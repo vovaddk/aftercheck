@@ -270,6 +270,7 @@ class Updater:
                 if item.verdict == Verdict.ROLLBACK:
                     break
                 continue
+            self._wp.wait_for_new_code()
             item.snapshot = f"{number:02d}-{item.kind}-{re.sub(r'[^A-Za-z0-9_-]', '-', item.slug)}"
             step = folder / item.snapshot
             result, snapshot = checked(
@@ -351,6 +352,7 @@ class Updater:
                 done.append(f"{item.update.key} is back at {item.old}")
         journal.state = "recovered"
         journal.save(folder)
+        self._wp.wait_for_new_code()
         return done or ["nothing was half-done"]
 
 
@@ -450,6 +452,7 @@ class Rollback:
         self._wp.leave_maintenance()
         journal.state = "stopped"
         journal.save(self._folder)
+        self._wp.wait_for_new_code()  # "Done" means that visitors get the old version again
 
     def _copy_database(self, backups: Backups, *, half_imported: bool) -> None:
         journal = self._journal

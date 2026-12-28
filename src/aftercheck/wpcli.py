@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -195,6 +196,13 @@ class WordPress:
             return False
         self.host.remove_file(file)
         return True
+
+    def wait_for_new_code(self) -> None:
+        """PHP goes on with its compiled copy of the old files for a while.
+
+        A page loaded too early would show the old version, and a broken update would look fine.
+        """
+        time.sleep(self.settings.code_cache_seconds)
 
     # debug.log
 

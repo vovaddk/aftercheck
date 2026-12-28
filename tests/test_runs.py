@@ -74,6 +74,9 @@ class Site:
     fake: dict[str, Any] = field(default_factory=lambda: {"offers": {}, "modes": {}})
     #: Versions that take the form off the page.
     broken: set[str] = field(default_factory=set)
+    #: For so many seconds after an update PHP goes on with the old code.
+    code_cache: float = 0
+    compiled: dict[str, str] = field(default_factory=dict)
 
     @property
     def space(self) -> Workspace:
@@ -86,13 +89,20 @@ class Site:
         file = self.plugin(name) / "version.txt"
         return file.read_text() if file.exists() else ""
 
+    def running(self, name: str) -> str:
+        """The version visitors get, which is not always the one on the disk."""
+        changed = (self.plugin(name) / "version.txt").stat().st_mtime
+        if name not in self.compiled or time.time() - changed > self.code_cache:
+            self.compiled[name] = self.version(name)
+        return self.compiled[name]
+
     def page(self) -> Reply:
         if (self.root / "www" / ".maintenance").exists():
             return 503, {}, "<h1>Briefly unavailable for scheduled maintenance.</h1>"
-        fine = not {f"{n}-{self.version(n)}" for n in ("one", "two")} & self.broken
+        fine = not {f"{n}-{self.running(n)}" for n in ("one", "two")} & self.broken
         return 200, {}, f"<title>Shop</title><h1>Shop</h1>{FORM if fine else ''}"
 
-    def run(self, *arguments: str, extra: str = "") -> int:
+    def run(self, *arguments: str, extra: str = "", wait: float = 0) -> int:
         (self.root / "www" / "fake.json").write_text(json.dumps(self.fake))
         settings = f"""
             [site]
@@ -111,6 +121,7 @@ class Site:
             [wp]
             command = {json.dumps([sys.executable, "-I", "-S", str(Path(__file__).with_name("fake_wp.py"))])}
             path = {json.dumps(str(self.root / "www"))}
+            code_cache_seconds = {wait}
             {extra}
         """
         (self.root / "aftercheck.toml").write_text(settings, encoding="utf-8")
@@ -168,6 +179,13 @@ def test_the_update_that_broke_the_site_is_named_and_the_rest_waits(site: Site, 
     assert (site.plugin("two") / "old-file.php").read_text() == "old"
     assert site.run("rollback", "--yes") == 1  # it is back already
     assert not (site.root / "www" / "imported.sql").exists()
+
+
+def test_a_broken_update_is_not_hidden_by_the_code_cache_of_php(site: Site) -> None:
+    site.fake["offers"] = {"one": "2.0"}
+    site.broken = {"one-2.0"}
+    site.code_cache = 2
+    assert site.run("update", "--yes", wait=2.2) == 20
 
 
 def test_the_run_stops_at_the_culprit(site: Site, capsys: Capture) -> None:

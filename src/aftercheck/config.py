@@ -104,6 +104,8 @@ class Wp(Section):
     ssh_command: Annotated[list[str], Field(min_length=1)] = ["ssh", "-o", "BatchMode=yes"]
     backup_dir: str = ""
     timeout_seconds: Annotated[float, Field(gt=0, le=3600)] = 300
+    #: PHP looks for changed files every opcache.revalidate_freq seconds, 2 unless the host set it.
+    code_cache_seconds: Annotated[float, Field(ge=0, le=600)] = 3
 
     @field_validator("ssh")
     @classmethod
@@ -266,6 +268,7 @@ allow_writes = false     # true lets scenarios with `writes = true` send forms
 # path = "/var/www/example.com"
 # ssh = "user@example.com"              # leave out when WordPress is on this computer
 # backup_dir = "/var/backups/aftercheck"  # outside the web root; required with ssh
+# code_cache_seconds = 3                # more than opcache.revalidate_freq of the site
 
 # [severity]
 # visual = "rollback"    # note, look, rollback or ignore; see `aftercheck rules`

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{ policy }}">
+<meta name="robots" content="noindex">
+<title>{{ headline }}: {{ report.site }}</title>
+<style>{{ style }}</style>
+</head>
+<body>
+<header class="verdict {{ report.verdict }}">
+  <p class="site">{{ report.site }}</p>
+  <h1>{{ headline }}</h1>
+  <p>{{ sentence }}</p>
+  {% if report.culprit %}
+  <p class="culprit">It broke after <strong>{{ report.culprit.title }}</strong>.</p>
+  {% endif %}
+</header>
+<main>
+{% if report.undo %}
+<section>
+  <h2>How to undo it</h2>
+  <p>This makes a fresh copy of the database, then puts the old files back. The database itself is not changed, so orders and comments made since the update stay.</p>
+  <pre tabindex="0">{% for command in report.undo %}{{ command }}
+{% endfor %}</pre>
+  {% if report.undo_by_hand %}
+  <details>
+    <summary>The same by hand, without aftercheck</summary>
+    <pre tabindex="0">{% for command in report.undo_by_hand %}{{ command }}
+{% endfor %}</pre>
+  </details>
+  {% endif %}
+  <p class="backups">The copies made before the updates are in <code>{{ report.backups }}</code>. They hold personal data, so delete them when you no longer need them.</p>
+</section>
+{% endif %}
+{% if views | length > 1 or report.not_started %}
+<section>
+  <h2>Updates, in the order they were made</h2>
+  <ol class="steps">
+  {% for view in views %}
+    <li><a href="#step-{{ loop.index }}">{{ view.step.title }}</a> <span class="tag {{ view.step.verdict }}">{{ view.step.verdict }}</span></li>
+  {% endfor %}
+  {% for name in report.not_started %}
+    <li>{{ name }} <span class="tag">not started</span></li>
+  {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% for view in views %}
+{% set number = loop.index %}
+{% set result = view.step.result %}
+<section id="step-{{ number }}">
+  <h2>{{ view.step.title }} <span class="tag {{ view.step.verdict }}">{{ view.step.verdict }}</span></h2>
+  {% if view.versions %}<p class="versions">{{ view.versions | join(', ') }}</p>{% endif %}
+  {% if view.step.failure %}<p>{{ view.step.failure }}</p>{% endif %}
+  {% if result %}
+  {% if result.findings %}
+  <ul class="findings">
+  {% for finding in result.findings %}
+    <li>
+      <span class="tag {{ finding.severity }}">{{ finding.severity }}</span>
+      <div>
+        <h3>{{ finding.title }}</h3>
+        {% for detail in finding.details %}<p class="detail">{{ detail }}</p>{% endfor %}
+        {% if finding.places %}
+        <p class="places">{% for place in finding.places[:12] %}<span>{{ place.page }}{% if place.viewport %} <i>{{ place.viewport }}</i>{% endif %}</span>{% endfor %}{% if finding.places | length > 12 %} and {{ finding.places | length - 12 }} more{% endif %}</p>
+        {% endif %}
+      </div>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <p>No difference beyond what the pages do by themselves.</p>
+  {% endif %}
+  {% if view.pictures %}<p>Times and dates in the pictures show one fixed value on purpose, so that the passing of time does not count as a change (<code>freeze_time</code> in the settings).</p>{% endif %}
+  {% for picture in view.pictures %}
+  {% set id = "picture-%d-%d" | format(number, loop.index) %}
+  <figure class="compare" data-compare>
+    <figcaption>
+      <h3>{{ picture.page }} <i>{{ picture.viewport }}</i></h3>
+      <p>{{ "%.1f" | format(picture.diff.changed * 100) }}% of the picture changed. Between two loads of the same version it is up to {{ "%.1f" | format(picture.diff.threshold * 100) }}%.</p>
+      <div class="controls">
+        <label for="{{ id }}">Before</label>
+        <input id="{{ id }}" type="range" min="0" max="100" value="50" aria-label="Share of the picture that shows the state before the update, {{ picture.page }} on {{ picture.viewport }}">
+        <span>After</span>
+        <label class="mark"><input type="checkbox" checked> Mark changes</label>
+      </div>
+    </figcaption>
+    <div class="frame" tabindex="0" role="group" aria-label="Screenshots of {{ picture.page }} on {{ picture.viewport }}, scroll to see the whole page">
+      <div class="stack" style="max-width:{{ picture.width }}px;aspect-ratio:{{ picture.width }}/{{ picture.height }}">
+        <img src="{{ picture.after }}" alt="{{ picture.page }} after the update" width="{{ picture.width }}" height="{{ picture.height }}">
+        <img class="before" src="{{ picture.before }}" alt="{{ picture.page }} before the update" width="{{ picture.width }}" height="{{ picture.height }}">
+        {% for mark in picture.marks %}
+        <span class="region" style="left:{{ "%.3f" | format(mark.left) }}%;top:{{ "%.3f" | format(mark.top) }}%;width:{{ "%.3f" | format(mark.width) }}%;height:{{ "%.3f" | format(mark.height) }}%"></span>
+        {% endfor %}
+      </div>
+    </div>
+  </figure>
+  {% endfor %}
+  {% if view.left_out %}<p>{{ view.left_out }} more changed pictures are in the snapshot folders.</p>{% endif %}
+  {% if result.already_broken %}
+  <details>
+    <summary>Problems that were there before the update ({{ result.already_broken | length }})</summary>
+    <ul>{% for item in result.already_broken %}<li>{{ item }}</li>{% endfor %}</ul>
+  </details>
+  {% endif %}
+  <details>
+    <summary>What was checked: {{ result.before.pages | length }} pages, {{ result.after.scenarios | length }} scenarios</summary>
+    <div class="scroll" tabindex="0" role="group" aria-label="Checked pages">
+    <table>
+      <thead><tr><th scope="col">Page</th><th scope="col">Chosen because</th><th scope="col">Loads before</th><th scope="col">Loads after</th></tr></thead>
+      <tbody>
+      {% for page in result.before.pages %}
+      {% set after = result.after.page(page.url) %}
+      <tr><td>{{ page.url }}</td><td>{{ page.why }}</td><td>{{ page.samples | length }}</td><td>{{ after.samples | length if after else 0 }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if result.after.scenarios %}
+    <ul>{% for item in result.after.scenarios %}<li>{{ item.name }}: {{ item.status }}{% if item.message %}, {{ item.message }}{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+{% if caveats %}
+<section>
+  <h2>Not checked, or less certain</h2>
+  <ul>{% for item in caveats %}<li>{{ item }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+</main>
+<footer>aftercheck {{ version }}</footer>
+<script>{{ script }}</script>
+</body>
+</html>

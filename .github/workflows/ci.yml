@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      benchmark:
+        description: Also measure all faults and 10 checks of an unchanged site
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_LOCKED: "1"
+  # Downloads for the demo site are checked against pinned checksums before they are used.
+  AFTERCHECK_DEMO_DIR: ${{ github.workspace }}/.tmp/demo-cache
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: ubuntu-latest, python: "3.14" }
+          - { os: windows-latest, python: "3.14" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync
+      - run: uv run ruff check
+      - run: uv run ruff format --check
+      - run: uv run mypy
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: uv run pytest
+
+  wordpress:
+    name: Real WordPress with MySQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: only-for-tests
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ponly-for-tests"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    env:
+      AFTERCHECK_DEMO_DB_HOST: 127.0.0.1
+      AFTERCHECK_DEMO_DB_USER: root
+      AFTERCHECK_DEMO_DB_PASSWORD: only-for-tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: "8.5"
+          extensions: curl, exif, fileinfo, gd, intl, mbstring, mysqli, openssl, zip
+          coverage: none
+          tools: none
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.AFTERCHECK_DEMO_DIR }}/downloads
+          key: demo-${{ hashFiles('demo/site.py') }}
+      - run: uv sync
+      - run: uv run playwright install --with-deps --only-shell chromium
+      - run: echo "AFTERCHECK_DEMO_DB_PORT=${{ job.services.mysql.ports['3306'] }}" >> "$GITHUB_ENV"
+      # CI is set here, so a missing WordPress or database fails these tests instead of skipping them.
+      - run: uv run pytest -m wordpress -v
+      - if: inputs.benchmark
+        run: |
+          uv run python -m demo.benchmark faults faults.json
+          uv run python -m demo.benchmark quiet quiet.json --repeats 10
+          uv run python -m demo.benchmark table faults.json quiet.json | tee -a "$GITHUB_STEP_SUMMARY"

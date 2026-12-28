@@ -1,0 +1,24 @@
+/*
+Theme Name: Halfmoon
+Description: Theme of an imaginary bakery. Test material for aftercheck.
+Version: 1.0.0
+Requires at least: 6.5
+Requires PHP: 8.0
+License: MIT
+Update URI: https://updates.halfmoon.invalid/halfmoon
+*/
+body { margin: 0; font: 17px/1.6 Georgia, serif; color: #2c2016; background: #fbf6ee; }
+a { color: #7a3b12; }
+img { max-width: 100%; height: auto; }
+.site-header { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; padding: 1.2rem 5vw; background: #2c2016; }
+.site-header .brand { font-size: 1.5rem; color: #fff; text-decoration: none; }
+.site-header ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 0; padding: 0; list-style: none; }
+.site-header li a { color: #f3dfc0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 3rem; padding: 2rem 5vw; }
+.site-footer { padding: 1.5rem 5vw; color: #f3dfc0; background: #2c2016; }
+.card { padding: 1rem 0; border-bottom: 1px solid #e2d6c4; }
+.gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+@media (max-width: 700px) {
+	.layout { grid-template-columns: minmax(0, 1fr); }
+	.gallery { grid-template-columns: 1fr; }
+}

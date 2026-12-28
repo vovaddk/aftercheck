@@ -1,0 +1,485 @@
+{
+ "faults": [
+  {
+   "release": "halfmoon-orders 1.0.1",
+   "title": "harmless: comments only",
+   "expected": "ok",
+   "verdict": "ok",
+   "found": [],
+   "seconds": 59
+  },
+  {
+   "release": "halfmoon-orders 1.0.2",
+   "title": "harmless: scripts rewritten, same behaviour",
+   "expected": "ok",
+   "verdict": "ok",
+   "found": [],
+   "seconds": 61
+  },
+  {
+   "release": "halfmoon 1.0.1",
+   "title": "harmless: CSS reordered",
+   "expected": "ok",
+   "verdict": "ok",
+   "found": [],
+   "seconds": 58
+  },
+  {
+   "release": "halfmoon-orders 1.1.0",
+   "title": "fatal error on every page",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "php-fatal: Fatal error: There has been a critical error on this website. Learn more about troubleshooting WordPress.",
+    "status: The page answers 500 instead of 200",
+    "login: /wp-login.php answers 500 instead of 200",
+    "scenario: Scenario fails: Order form can be sent",
+    "scenario: Scenario fails: A product goes into the basket",
+    "visual: The page looks different",
+    "status-changed: The page answers 500 instead of 404",
+    "endpoint: /wp-sitemap.xml answers 500 instead of 200",
+    "endpoint: /wp-json/ answers 500 instead of 200",
+    "intermittent: Fatal error: Uncaught Error: Call to undefined function halfmoon_missing_function() in wp-content/plugins/halfmoon-orders/halfmoon-orders.php"
+   ],
+   "seconds": 75
+  },
+  {
+   "release": "halfmoon-orders 1.1.1",
+   "title": "fatal error on the contact page only",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "php-fatal: Fatal error: There has been a critical error on this website. Learn more about troubleshooting WordPress.",
+    "status: The page answers 500 instead of 200",
+    "scenario: Scenario fails: Order form can be sent",
+    "visual: The page looks different",
+    "intermittent: Fatal error: Uncaught Error: Call to undefined function halfmoon_handle_orders() in wp-content/plugins/halfmoon-orders/halfmoon-orders.php"
+   ],
+   "seconds": 60
+  },
+  {
+   "release": "halfmoon-orders 1.1.2",
+   "title": "syntax error",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "php-fatal: Fatal error: There has been a critical error on this website. Learn more about troubleshooting WordPress.",
+    "status: The page answers 500 instead of 200",
+    "login: /wp-login.php answers 500 instead of 200",
+    "php-fatal: Parse error: syntax error, unexpected token \"=>\" in wp-content/plugins/halfmoon-orders/halfmoon-orders.php",
+    "scenario: Scenario fails: Order form can be sent",
+    "scenario: Scenario fails: A product goes into the basket",
+    "visual: The page looks different",
+    "status-changed: The page answers 500 instead of 404",
+    "endpoint: /wp-sitemap.xml answers 500 instead of 200",
+    "endpoint: /wp-json/ answers 500 instead of 200"
+   ],
+   "seconds": 79
+  },
+  {
+   "release": "halfmoon-orders 1.2.0",
+   "title": "order form is gone",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "form-gone: Form is gone: customer, message, phone",
+    "scenario: Scenario fails: Order form can be sent",
+    "button-gone: Button is gone: Send order",
+    "heading-gone: Heading is gone: Order for pickup",
+    "visual: The page looks different"
+   ],
+   "seconds": 72
+  },
+  {
+   "release": "halfmoon-orders 1.2.1",
+   "title": "order form looks fine but does not save",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "scenario: Scenario fails: Order form can be sent"
+   ],
+   "seconds": 63
+  },
+  {
+   "release": "halfmoon-orders 1.2.2",
+   "title": "phone field dropped from the form",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "form-changed: Form changed: field phone is gone",
+    "visual: The page looks different"
+   ],
+   "seconds": 59
+  },
+  {
+   "release": "halfmoon-orders 1.3.0",
+   "title": "JavaScript error stops the basket",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "scenario: Scenario fails: A product goes into the basket",
+    "js-error: JavaScript error: Cannot read properties of undefined (reading 'current')"
+   ],
+   "seconds": 116
+  },
+  {
+   "release": "halfmoon-orders 1.3.1",
+   "title": "script file missing from the package",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "scenario: Scenario fails: A product goes into the basket",
+    "js-error: JavaScript error: Unexpected token '<'"
+   ],
+   "seconds": 157
+  },
+  {
+   "release": "halfmoon-orders 1.4.0",
+   "title": "noindex on every page",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "noindex: Search engines are told not to index the page"
+   ],
+   "seconds": 98
+  },
+  {
+   "release": "halfmoon-orders 1.4.1",
+   "title": "structured data is broken JSON",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "structured-data: Structured data is broken",
+    "structured-data: Structured data is gone: Bakery"
+   ],
+   "seconds": 66
+  },
+  {
+   "release": "halfmoon-orders 1.5.0",
+   "title": "PHP warning, visible only in debug.log",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "php-warning: Warning: Undefined variable $undefined_basket in wp-content/plugins/halfmoon-orders/halfmoon-orders.php"
+   ],
+   "seconds": 60
+  },
+  {
+   "release": "halfmoon-orders 1.5.1",
+   "title": "every page 1.5 s slower",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "slow: The server answers slower"
+   ],
+   "seconds": 301
+  },
+  {
+   "release": "halfmoon 1.1.0",
+   "title": "sidebar falls under the content",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "visual: The page looks different"
+   ],
+   "seconds": 148
+  },
+  {
+   "release": "halfmoon 1.1.1",
+   "title": "pages wider than a phone screen",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "overflow: The page is wider than the screen",
+    "visual: The page looks different"
+   ],
+   "seconds": 123
+  },
+  {
+   "release": "halfmoon 1.1.2",
+   "title": "button and link colour changed",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "visual: The page looks different"
+   ],
+   "seconds": 120
+  },
+  {
+   "release": "halfmoon 1.2.0",
+   "title": "main menu is gone",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "menu-gone: The menu is gone",
+    "visual: The page looks different"
+   ],
+   "seconds": 139
+  },
+  {
+   "release": "halfmoon 1.2.1",
+   "title": "page heading is gone",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "visual: The page looks different",
+    "heading-gone: Heading is gone: Bread baked at dawn",
+    "heading-gone: Heading is gone: Contact",
+    "heading-gone: Heading is gone: Rye starter in five days"
+   ],
+   "seconds": 99
+  },
+  {
+   "release": "halfmoon 1.2.2",
+   "title": "page title lost",
+   "expected": "look",
+   "verdict": "look",
+   "found": [
+    "title: Page title is gone"
+   ],
+   "seconds": 111
+  },
+  {
+   "release": "halfmoon 1.3.0",
+   "title": "contact page redirects to the front page",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "form-gone: Form is gone: customer, message, phone",
+    "scenario: Scenario fails: Order form can be sent",
+    "button-gone: Button is gone: Send order",
+    "canonical: Canonical address changed",
+    "heading-gone: Heading is gone: Contact",
+    "heading-gone: Heading is gone: Order for pickup",
+    "redirect: The page now leads to /",
+    "text-lost: Much of the text is gone",
+    "title: Page title changed",
+    "visual: The page looks different"
+   ],
+   "seconds": 105
+  },
+  {
+   "release": "halfmoon 1.3.1",
+   "title": "content is empty on pages and posts",
+   "expected": "rollback",
+   "verdict": "rollback",
+   "found": [
+    "form-gone: Form is gone: customer, message, phone",
+    "scenario: Scenario fails: Order form can be sent",
+    "scenario: Scenario fails: A product goes into the basket",
+    "text-lost: Much of the text is gone",
+    "visual: The page looks different",
+    "button-gone: Button is gone: Add to basket",
+    "button-gone: Button is gone: Send order",
+    "heading-gone: Heading is gone: Today",
+    "heading-gone: Heading is gone: Butter croissant",
+    "heading-gone: Heading is gone: Cardamom bun",
+    "heading-gone: Heading is gone: Rye loaf",
+    "heading-gone: Heading is gone: Order for pickup"
+   ],
+   "seconds": 124
+  }
+ ],
+ "quiet": [
+  {
+   "repeat": 1,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0977,
+   "seconds": 69
+  },
+  {
+   "repeat": 2,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2601,
+   "threshold": 0.0977,
+   "seconds": 64
+  },
+  {
+   "repeat": 3,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2603,
+   "threshold": 0.0652,
+   "seconds": 73
+  },
+  {
+   "repeat": 4,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0652,
+   "seconds": 73
+  },
+  {
+   "repeat": 5,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2608,
+   "threshold": 0.0957,
+   "seconds": 73
+  },
+  {
+   "repeat": 6,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2603,
+   "threshold": 0.0957,
+   "seconds": 70
+  },
+  {
+   "repeat": 7,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0674,
+   "seconds": 68
+  },
+  {
+   "repeat": 8,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2608,
+   "threshold": 0.0674,
+   "seconds": 78
+  },
+  {
+   "repeat": 9,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0264,
+   "seconds": 59
+  },
+  {
+   "repeat": 10,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0686,
+   "seconds": 64
+  },
+  {
+   "repeat": 11,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2605,
+   "threshold": 0.0832,
+   "seconds": 70
+  },
+  {
+   "repeat": 12,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0832,
+   "seconds": 69
+  },
+  {
+   "repeat": 13,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2605,
+   "threshold": 0.0525,
+   "seconds": 68
+  },
+  {
+   "repeat": 14,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2608,
+   "threshold": 0.0476,
+   "seconds": 64
+  },
+  {
+   "repeat": 15,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2605,
+   "threshold": 0.0388,
+   "seconds": 64
+  },
+  {
+   "repeat": 16,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2605,
+   "threshold": 0.0388,
+   "seconds": 78
+  },
+  {
+   "repeat": 17,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0357,
+   "seconds": 73
+  },
+  {
+   "repeat": 18,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2606,
+   "threshold": 0.0834,
+   "seconds": 74
+  },
+  {
+   "repeat": 19,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.261,
+   "threshold": 0.0834,
+   "seconds": 74
+  },
+  {
+   "repeat": 20,
+   "verdict": "ok",
+   "found": [],
+   "pages": 7,
+   "comparisons": 14,
+   "unstable": 0.2607,
+   "threshold": 0.0509,
+   "seconds": 68
+  }
+ ]
+}

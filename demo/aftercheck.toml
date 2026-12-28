@@ -1,0 +1,41 @@
+# Settings aftercheck uses for the demo site. demo/site.py fills in the @NAMES@.
+
+[site]
+url = "@URL@"
+
+[wp]
+command = @WP_COMMAND@
+path = @WP_PATH@
+
+[pages]
+paths = ["/", "/contact/"]
+max_pages = 10
+delay_seconds = 0
+
+[noise]
+hide = ["#cookie-banner"]
+
+[safety]
+allow_writes = true
+
+[[scenario]]
+name = "Order form can be sent"
+writes = true
+steps = [
+  { open = "/contact/" },
+  { fill = "input[name=customer]", with = "Test order, please ignore" },
+  { fill = "textarea[name=message]", with = "One rye loaf" },
+  { click = "text=Send order" },
+  { see = "Thank you, we have your order." },
+]
+
+[[scenario]]
+name = "A product goes into the basket"
+writes = true
+steps = [
+  { open = "/" },
+  { click = "[data-product=rye]" },
+  { see = "Basket: 1" },
+]
+
+# @EXTRA@

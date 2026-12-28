@@ -1,0 +1,74 @@
+[project]
+name = "aftercheck"
+version = "0.1.0"
+description = "Did that WordPress update break the site, and should you roll it back?"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "defusedxml>=0.7.1",
+    "httpx>=0.28",
+    "jinja2>=3.1",
+    "markupsafe>=3",
+    "numpy>=2.1",
+    "pillow>=11",
+    "playwright>=1.49",
+    "pydantic>=2.10",
+]
+
+[project.scripts]
+aftercheck = "aftercheck.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-timeout>=2.3",
+    "ruff>=0.8",
+    "types-defusedxml",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aftercheck"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers -m 'not wordpress'"
+timeout = 300
+markers = [
+    "browser: needs the Chromium that Playwright installs",
+    "wordpress: needs a real WordPress with MySQL or MariaDB (run with -m wordpress)",
+    "network: downloads something that is not in the cache of the demo",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".tmp"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "PTH", "C4", "RET"]
+ignore = [
+    "PLR0913",  # keyword-only settings read better than a wrapper object
+    "PLR2004",  # status codes and pixel sizes are clearer inline
+    "PLR0911",
+    "S603",     # commands are always argument lists, see hosts.py
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S310", "PLC0415"]
+"demo/**" = ["S310", "S607", "T201"]
+"demo/releases.py" = ["E501"]
+"tests/test_text_and_php.py" = ["E501"]  # lines of a real log
+"src/aftercheck/capture.py" = ["PLW0108"]  # Playwright cannot attach built-in methods
+"src/aftercheck/report.py" = ["S704"]      # only for our own style and script
+
+[tool.mypy]
+strict = true
+files = ["src", "demo", "tests"]

@@ -1,0 +1,67 @@
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f6f7f5, #16191a);
+  --sheet: light-dark(#ffffff, #1f2426);
+  --ink: light-dark(#1b2224, #e6eaea);
+  --soft: light-dark(#556064, #a3aeb1);
+  --line: light-dark(#d5dbdb, #384043);
+  --ok: light-dark(#17623c, #7fd3a3);
+  --look: light-dark(#7a4b00, #f0bf6a);
+  --rollback: light-dark(#a3201d, #ff9d95);
+  --note: var(--soft);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.55 system-ui, sans-serif; color: var(--ink); background: var(--paper); overflow-wrap: anywhere; }
+header, main, footer { max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+header { padding-block: 3rem 1.5rem; }
+h1 { margin: 0; font-size: clamp(2.4rem, 7vw, 4.2rem); line-height: 1.05; letter-spacing: -0.03em; color: var(--verdict); }
+h2 { margin: 0 0 0.8rem; font-size: 1.35rem; line-height: 1.3; }
+h3 { margin: 0; font-size: 1rem; }
+p { max-width: 68ch; margin: 0 0 0.6rem; }
+i { font-style: normal; font-weight: 400; color: var(--soft); }
+a { color: inherit; }
+header p { margin-top: 0.7rem; }
+.site { color: var(--soft); }
+.verdict.ok { --verdict: var(--ok); }
+.verdict.look { --verdict: var(--look); }
+.verdict.rollback { --verdict: var(--rollback); }
+section { margin-block: 1.5rem; padding: 1.4rem clamp(1rem, 3vw, 2rem); background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+pre { margin: 0; padding: 0.9rem 1rem; overflow-x: auto; font: 0.875rem/1.6 ui-monospace, Consolas, monospace; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+code { font: 0.875em ui-monospace, Consolas, monospace; }
+.backups { margin-top: 1rem; }
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+details > :not(summary) { margin-top: 0.7rem; }
+.tag { display: inline-block; padding: 0.05rem 0.55rem; font-size: 0.8rem; font-weight: 600; white-space: nowrap; color: var(--tag, var(--soft)); border: 1px solid currentColor; border-radius: 99px; vertical-align: 0.1em; }
+.tag.ok { --tag: var(--ok); }
+.tag.look { --tag: var(--look); }
+.tag.rollback { --tag: var(--rollback); }
+.steps { margin: 0; padding-left: 1.4rem; }
+.steps li { padding-block: 0.25rem; }
+.versions, .detail, .places { color: var(--soft); }
+.findings { margin: 0; padding: 0; list-style: none; }
+.findings > li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.4rem 1rem; padding-block: 0.8rem; border-top: 1px solid var(--line); }
+.findings p { margin: 0.2rem 0 0; font-size: 0.925rem; }
+.findings .tag { justify-self: start; align-self: start; }
+.places { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; }
+.compare { margin: 1.6rem 0 0; padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.8rem; margin-block: 0.4rem 0.8rem; font-size: 0.925rem; }
+.controls input[type="range"] { flex: 1 1 12rem; max-width: 32rem; height: 1.6rem; accent-color: var(--ink); }
+.mark { margin-left: auto; }
+.frame { max-height: 80vh; overflow: auto; border: 1px solid var(--line); background: var(--paper); }
+.stack { position: relative; margin-inline: auto; }
+.stack img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.stack .before { clip-path: inset(0 calc(100% - var(--at, 50%)) 0 0); }
+.stack::after { content: ""; position: absolute; inset: 0 auto 0 var(--at, 50%); width: 2px; margin-left: -1px; background: #ff2f6d; }
+.region { position: absolute; border: 2px solid #ff2f6d; background: #ff2f6d1a; }
+.no-marks .region { display: none; }
+.scroll { overflow-x: auto; }
+table { width: 100%; font-size: 0.9rem; border-collapse: collapse; }
+th, td { padding: 0.4rem 1rem 0.4rem 0; text-align: left; border-top: 1px solid var(--line); }
+th { border-top: 0; }
+:focus-visible { outline: 3px solid light-dark(#0b5fd0, #8fc0ff); outline-offset: 2px; }
+footer { padding-block: 1rem 3rem; font-size: 0.875rem; color: var(--soft); }
+@media (max-width: 34rem) {
+  .findings > li { grid-template-columns: minmax(0, 1fr); }
+  .mark { margin-left: 0; }
+}

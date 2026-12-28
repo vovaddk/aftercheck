@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Runs, snapshots and database dumps must never be committed
+.aftercheck/
+*.sql
+
+# Demo site and local tools
+.demo/
+.tmp/
+.impeccable/
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.env
